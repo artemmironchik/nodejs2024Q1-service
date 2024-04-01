@@ -8,6 +8,7 @@ import { UserRepository } from '../repositories/user.repository';
 import { isUUID } from 'class-validator';
 import { CreateUserDto } from '../dto/create-user.dto';
 import { UpdatePasswordDto } from '../dto/update-password.dto';
+import { User } from '../types/user';
 
 @Injectable()
 export class UserService {
@@ -19,7 +20,7 @@ export class UserService {
     return users.map((user) => {
       const { password, ...userWithoutPassword } = user;
 
-      return userWithoutPassword;
+      return this.convertDate(userWithoutPassword);
     });
   }
 
@@ -30,14 +31,14 @@ export class UserService {
 
     const { password, ...userWithoutPassword } = user;
 
-    return userWithoutPassword;
+    return this.convertDate(userWithoutPassword);
   }
 
   async createUser(userData: CreateUserDto) {
     const { password, ...userWithoutPassword } =
       await this.userRepository.createUser(userData);
 
-    return userWithoutPassword;
+    return this.convertDate(userWithoutPassword);
   }
 
   async updateUserPassword(
@@ -55,7 +56,7 @@ export class UserService {
     const { password, ...userWithoutPassword } =
       await this.userRepository.updateUserPassword(id, newPassword);
 
-    return userWithoutPassword;
+    return this.convertDate(userWithoutPassword);
   }
 
   async deleteUser(id: string) {
@@ -80,5 +81,13 @@ export class UserService {
     }
 
     return user;
+  }
+
+  private convertDate(user: Omit<User, 'password'>) {
+    return {
+      ...user,
+      createdAt: new Date(user.createdAt).getTime(),
+      updatedAt: new Date(user.updatedAt).getTime(),
+    };
   }
 }

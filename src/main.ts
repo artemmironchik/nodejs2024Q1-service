@@ -7,16 +7,6 @@ import * as yaml from 'yaml';
 import { AppModule } from './app.module';
 import 'dotenv/config';
 
-declare global {
-  interface BigInt {
-    toJSON(): number;
-  }
-}
-
-BigInt.prototype.toJSON = function () {
-  return Number(this.toString());
-};
-
 const port = process.env.PORT || 4000;
 
 async function bootstrap() {
@@ -37,4 +27,4 @@ async function bootstrap() {
   console.log(`Application is running on ${port} port`);
 }
 
-bootstrap();
+void bootstrap();

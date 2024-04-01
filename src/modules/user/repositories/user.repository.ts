@@ -16,13 +16,7 @@ export class UserRepository {
   }
 
   async createUser(userData: CreateUserDto) {
-    const data = {
-      ...userData,
-      createdAt: Date.now(),
-      updatedAt: Date.now(),
-    };
-
-    return await this.prisma.user.create({ data });
+    return await this.prisma.user.create({ data: userData });
   }
 
   async updateUserPassword(id: string, newPassword: string) {
@@ -33,7 +27,6 @@ export class UserRepository {
         version: {
           increment: 1,
         },
-        updatedAt: Date.now(),
       },
     });
   }
