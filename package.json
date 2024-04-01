@@ -22,7 +22,8 @@
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "docker:up": "docker-compose up --build",
     "docker:down": "docker-compose down",
-    "docker:test": "docker-compose exec app npm run test",
+    "docker:test": "docker-compose exec app npm run test:auth",
+    "docker:refresh": "docker-compose exec app npm run test:refresh",
     "docker:scout": "npm run docker:scout:app & npm run docker:scout:db",
     "docker:scout:app": "docker scout cves app",
     "docker:scout:db": "docker scout cves db"

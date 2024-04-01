@@ -57,13 +57,31 @@ For more information about OpenAPI/Swagger please visit https://swagger.io/.
 
 After application running open new terminal and enter:
 
-To run all tests without authorization
+To run all tests with authorization
 
 ```
 npm run docker:test
 ```
 
-or
+or 
+
+```
+npm run test:auth
+```
+
+To test refresh token run
+
+```
+npm run docker:refresh
+```
+
+or 
+
+```
+npm run test:refresh
+```
+
+To run all tests without authorization
 
 ```
 npm run test
