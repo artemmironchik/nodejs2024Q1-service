@@ -8,5 +8,6 @@ import { PrismaModule } from '../prisma/prisma.module';
   providers: [UserService, UserRepository],
   controllers: [UserController],
   imports: [PrismaModule],
+  exports: [UserService],
 })
 export class UserModule {}

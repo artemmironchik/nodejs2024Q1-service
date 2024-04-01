@@ -48,7 +48,7 @@ export class JwtService {
     return bcrypt.hash(data, rounds);
   }
 
-  matchHash(data: string, hash: string) {
+  async matchHash(data: string, hash: string) {
     return bcrypt.compare(data, hash);
   }
 }
