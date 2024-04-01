@@ -12,38 +12,38 @@ import { UpdateArtistDto } from '../dto/update-artist.dto';
 export class ArtistService {
   constructor(private artistRepository: ArtistRepository) {}
 
-  getAllArtists() {
-    const tracks = this.artistRepository.getAllArtists();
+  async getAllArtists() {
+    const tracks = await this.artistRepository.getAllArtists();
 
     return tracks;
   }
 
-  getArtistById(id: string) {
+  async getArtistById(id: string) {
     this.isIdValid(id);
 
-    const track = this.isArtistExists(id);
+    const track = await this.isArtistExists(id);
 
     return track;
   }
 
-  createArtist(track: CreateArtistDto) {
-    const newTrack = this.artistRepository.createArtist(track);
+  async createArtist(track: CreateArtistDto) {
+    const newTrack = await this.artistRepository.createArtist(track);
 
     return newTrack;
   }
 
-  updateArtist(id: string, trackData: UpdateArtistDto) {
+  async updateArtist(id: string, trackData: UpdateArtistDto) {
     this.isIdValid(id);
 
-    this.isArtistExists(id);
+    await this.isArtistExists(id);
 
-    return this.artistRepository.updateArtist(id, trackData);
+    return await this.artistRepository.updateArtist(id, trackData);
   }
 
-  deleteArtist(id: string) {
+  async deleteArtist(id: string) {
     this.isIdValid(id);
 
-    this.isArtistExists(id);
+    await this.isArtistExists(id);
 
     return this.artistRepository.deleteArtist(id);
   }
@@ -54,8 +54,8 @@ export class ArtistService {
     }
   }
 
-  private isArtistExists(id: string) {
-    const artist = this.artistRepository.getArtistById(id);
+  private async isArtistExists(id: string) {
+    const artist = await this.artistRepository.getArtistById(id);
 
     if (!artist) {
       throw new NotFoundException('Artist not found');

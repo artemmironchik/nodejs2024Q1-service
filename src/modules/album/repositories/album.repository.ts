@@ -1,53 +1,30 @@
 import { Injectable } from '@nestjs/common';
-import { v4 as uuidv4 } from 'uuid';
 
-import { StoreService } from 'src/modules/store/services/store.service';
-import { Album } from '../types/album';
+import { PrismaService } from 'src/modules/prisma/services/prisma.service';
 import { CreateAlbumDto } from '../dto/create-album.dto';
 import { UpdateAlbumDto } from '../dto/update-album.dto';
 
 @Injectable()
 export class AlbumRepository {
-  private readonly albums: Album[] = null;
+  constructor(private readonly prisma: PrismaService) {}
 
-  constructor(private readonly storeService: StoreService) {
-    this.albums = this.storeService.getAlbums();
+  async getAllAlbums() {
+    return await this.prisma.album.findMany();
   }
 
-  getAllAlbums(): Album[] {
-    return this.albums;
+  async getAlbumById(id: string) {
+    return this.prisma.album.findUnique({ where: { id } });
   }
 
-  getAlbumById(id: string): Album {
-    return this.albums.find((album) => album.id === id);
+  async createAlbum(albumData: CreateAlbumDto) {
+    return await this.prisma.album.create({ data: albumData });
   }
 
-  createAlbum(albumData: CreateAlbumDto): Album {
-    const newAlbum: Album = {
-      id: uuidv4(),
-      name: albumData.name,
-      year: albumData.year,
-      artistId: albumData.artistId,
-    };
-
-    this.albums.push(newAlbum);
-
-    return newAlbum;
+  async updateAlbum(id: string, artistData: UpdateAlbumDto) {
+    return await this.prisma.album.update({ where: { id }, data: artistData });
   }
 
-  updateAlbum(id: string, artistData: UpdateAlbumDto): Album {
-    const album = this.getAlbumById(id);
-
-    if (album) {
-      Object.entries(artistData).forEach(([key, value]) => {
-        album[key] = value;
-      });
-    }
-
-    return album;
-  }
-
-  deleteAlbum(id: string): boolean {
-    return this.storeService.deleteAlbum(id);
+  async deleteAlbum(id: string) {
+    return await this.prisma.album.delete({ where: { id } });
   }
 }

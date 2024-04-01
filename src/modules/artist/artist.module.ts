@@ -2,11 +2,11 @@ import { Module } from '@nestjs/common';
 import { ArtistService } from './services/artist.service';
 import { ArtistController } from './controllers/artist.controller';
 import { ArtistRepository } from './repositories/artist.repository';
-import { StoreModule } from '../store/store.module';
+import { PrismaModule } from '../prisma/prisma.module';
 
 @Module({
   providers: [ArtistService, ArtistRepository],
   controllers: [ArtistController],
-  imports: [StoreModule],
+  imports: [PrismaModule],
 })
 export class ArtistModule {}

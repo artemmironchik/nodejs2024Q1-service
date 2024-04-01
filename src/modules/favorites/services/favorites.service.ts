@@ -11,76 +11,76 @@ import { isUUID } from 'class-validator';
 export class FavoritesService {
   constructor(private favoritesRepository: FavoritesRepository) {}
 
-  getFavorites() {
-    const favorites = this.favoritesRepository.getFavorites();
+  async getFavorites() {
+    const favorites = await this.favoritesRepository.getFavorites();
 
     return favorites;
   }
 
-  addAlbum(id: string) {
+  async addAlbum(id: string) {
     this.isIdValid(id);
 
-    const album = this.favoritesRepository
-      .getAlbums()
-      .find((album) => album.id === id);
+    const album = (await this.favoritesRepository.getAlbums()).find(
+      (album) => album.id === id,
+    );
 
     if (!album) {
       throw new UnprocessableEntityException('Album not found');
     }
 
-    return this.favoritesRepository.addAlbum(album);
+    return await this.favoritesRepository.addAlbum(id);
   }
 
-  addArtist(id: string) {
+  async addArtist(id: string) {
     this.isIdValid(id);
 
-    const artist = this.favoritesRepository
-      .getArtists()
-      .find((artist) => artist.id === id);
+    const artist = (await this.favoritesRepository.getArtists()).find(
+      (artist) => artist.id === id,
+    );
 
     if (!artist) {
       throw new UnprocessableEntityException('Artist not found');
     }
 
-    return this.favoritesRepository.addArtist(artist);
+    return this.favoritesRepository.addArtist(id);
   }
 
-  addTrack(id: string) {
+  async addTrack(id: string) {
     this.isIdValid(id);
 
-    const track = this.favoritesRepository
-      .getTracks()
-      .find((track) => track.id === id);
+    const track = (await this.favoritesRepository.getTracks()).find(
+      (track) => track.id === id,
+    );
 
     if (!track) {
       throw new UnprocessableEntityException('Track not found');
     }
 
-    return this.favoritesRepository.addTrack(track);
+    return this.favoritesRepository.addTrack(id);
   }
 
-  removeAlbum(id: string) {
+  async removeAlbum(id: string) {
     this.isIdValid(id);
 
-    this.isAlbumInFavorites(id);
+    await this.isAlbumInFavorites(id);
 
-    return this.favoritesRepository.removeAlbum(id);
+    await this.favoritesRepository.removeAlbum(id);
   }
 
-  removeArtist(id: string) {
+  async removeArtist(id: string) {
     this.isIdValid(id);
 
-    this.isArtistInFavorites(id);
+    await this.isArtistInFavorites(id);
 
-    return this.favoritesRepository.removeArtist(id);
+    await this.favoritesRepository.removeArtist(id);
   }
 
-  removeTrack(id: string) {
+  async removeTrack(id: string) {
     this.isIdValid(id);
 
-    this.isTrackInFavorites(id);
+    await this.isTrackInFavorites(id);
 
-    return this.favoritesRepository.removeTrack(id);
+    await this.favoritesRepository.removeTrack(id);
   }
 
   private isIdValid(id: string) {
@@ -89,10 +89,10 @@ export class FavoritesService {
     }
   }
 
-  private isAlbumInFavorites(id: string) {
-    const album = this.favoritesRepository
-      .getFavorites()
-      .albums.find((album) => album.id === id);
+  private async isAlbumInFavorites(id: string) {
+    const album = (await this.favoritesRepository.getFavorites()).albums.find(
+      (album) => album.id === id,
+    );
 
     if (!album) {
       throw new NotFoundException('Album is not in favorites');
@@ -101,10 +101,10 @@ export class FavoritesService {
     return album;
   }
 
-  private isArtistInFavorites(id: string) {
-    const artist = this.favoritesRepository
-      .getFavorites()
-      .artists.find((artist) => artist.id === id);
+  private async isArtistInFavorites(id: string) {
+    const artist = (await this.favoritesRepository.getFavorites()).artists.find(
+      (artist) => artist.id === id,
+    );
 
     if (!artist) {
       throw new NotFoundException('Artist is not in favorites');
@@ -113,10 +113,10 @@ export class FavoritesService {
     return artist;
   }
 
-  private isTrackInFavorites(id: string) {
-    const track = this.favoritesRepository
-      .getFavorites()
-      .tracks.find((track) => track.id === id);
+  private async isTrackInFavorites(id: string) {
+    const track = (await this.favoritesRepository.getFavorites()).tracks.find(
+      (track) => track.id === id,
+    );
 
     if (!track) {
       throw new NotFoundException('Track is not in favorites');

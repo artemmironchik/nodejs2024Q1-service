@@ -12,38 +12,38 @@ import { UpdateAlbumDto } from '../dto/update-album.dto';
 export class AlbumService {
   constructor(private albumRepository: AlbumRepository) {}
 
-  getAllAlbums() {
-    const albums = this.albumRepository.getAllAlbums();
+  async getAllAlbums() {
+    const albums = await this.albumRepository.getAllAlbums();
 
     return albums;
   }
 
-  getAlbumById(id: string) {
+  async getAlbumById(id: string) {
     this.isIdValid(id);
 
-    const album = this.isAlbumExists(id);
+    const album = await this.isAlbumExists(id);
 
     return album;
   }
 
-  createAlbum(album: CreateAlbumDto) {
-    const newAlbum = this.albumRepository.createAlbum(album);
+  async createAlbum(album: CreateAlbumDto) {
+    const newAlbum = await this.albumRepository.createAlbum(album);
 
     return newAlbum;
   }
 
-  updateAlbum(id: string, albumData: UpdateAlbumDto) {
+  async updateAlbum(id: string, albumData: UpdateAlbumDto) {
     this.isIdValid(id);
 
-    this.isAlbumExists(id);
+    await this.isAlbumExists(id);
 
-    return this.albumRepository.updateAlbum(id, albumData);
+    return await this.albumRepository.updateAlbum(id, albumData);
   }
 
-  deleteAlbum(id: string) {
+  async deleteAlbum(id: string) {
     this.isIdValid(id);
 
-    this.isAlbumExists(id);
+    await this.isAlbumExists(id);
 
     return this.albumRepository.deleteAlbum(id);
   }
@@ -54,8 +54,8 @@ export class AlbumService {
     }
   }
 
-  private isAlbumExists(id: string) {
-    const album = this.albumRepository.getAlbumById(id);
+  private async isAlbumExists(id: string) {
+    const album = await this.albumRepository.getAlbumById(id);
 
     if (!album) {
       throw new NotFoundException('Album not found');

@@ -13,8 +13,8 @@ import { UpdatePasswordDto } from '../dto/update-password.dto';
 export class UserService {
   constructor(private userRepository: UserRepository) {}
 
-  getAllUsers() {
-    const users = this.userRepository.getAllUsers();
+  async getAllUsers() {
+    const users = await this.userRepository.getAllUsers();
 
     return users.map((user) => {
       const { password, ...userWithoutPassword } = user;
@@ -23,45 +23,45 @@ export class UserService {
     });
   }
 
-  findUserById(id: string) {
+  async findUserById(id: string) {
     this.isIdValid(id);
 
-    const user = this.isUserExists(id);
+    const user = await this.isUserExists(id);
 
     const { password, ...userWithoutPassword } = user;
 
     return userWithoutPassword;
   }
 
-  createUser(userData: CreateUserDto) {
+  async createUser(userData: CreateUserDto) {
     const { password, ...userWithoutPassword } =
-      this.userRepository.createUser(userData);
+      await this.userRepository.createUser(userData);
 
     return userWithoutPassword;
   }
 
-  updateUserPassword(
+  async updateUserPassword(
     id: string,
     { oldPassword, newPassword }: UpdatePasswordDto,
   ) {
     this.isIdValid(id);
 
-    const user = this.isUserExists(id);
+    const user = await this.isUserExists(id);
 
     if (user.password !== oldPassword) {
       throw new ForbiddenException('Old password is wrong');
     }
 
     const { password, ...userWithoutPassword } =
-      this.userRepository.updateUserPassword(id, newPassword);
+      await this.userRepository.updateUserPassword(id, newPassword);
 
     return userWithoutPassword;
   }
 
-  deleteUser(id: string) {
+  async deleteUser(id: string) {
     this.isIdValid(id);
 
-    this.isUserExists(id);
+    await this.isUserExists(id);
 
     return this.userRepository.deleteUser(id);
   }
@@ -72,8 +72,8 @@ export class UserService {
     }
   }
 
-  private isUserExists(id: string) {
-    const user = this.userRepository.getUserById(id);
+  private async isUserExists(id: string) {
+    const user = await this.userRepository.getUserById(id);
 
     if (!user) {
       throw new NotFoundException('User not found');
