@@ -81,7 +81,6 @@ export class AuthService {
         login: user.login,
       });
     } catch (err) {
-      console.log(err);
       throw new ForbiddenException();
     }
   }
