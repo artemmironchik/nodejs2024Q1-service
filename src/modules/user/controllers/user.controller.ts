@@ -23,7 +23,7 @@ export class UserController {
 
   @Get(':id')
   findOne(@Param('id') id: string) {
-    return this.userService.findUserById(id);
+    return this.userService.getUserById(id);
   }
 
   @Post()

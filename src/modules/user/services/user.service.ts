@@ -24,7 +24,7 @@ export class UserService {
     });
   }
 
-  async findUserById(id: string) {
+  async getUserById(id: string) {
     this.isIdValid(id);
 
     const user = await this.isUserExists(id);
@@ -32,6 +32,16 @@ export class UserService {
     const { password, ...userWithoutPassword } = user;
 
     return this.convertDate(userWithoutPassword);
+  }
+
+  async getUserByLogin(login: string) {
+    const user = await this.userRepository.getUserByLogin(login);
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    return user;
   }
 
   async createUser(userData: CreateUserDto) {
