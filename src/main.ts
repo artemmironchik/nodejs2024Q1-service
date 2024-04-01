@@ -7,6 +7,7 @@ import * as yaml from 'yaml';
 import { AppModule } from './app.module';
 import 'dotenv/config';
 import { LoggerService } from './modules/logger/services/logger.service';
+import { HttpExceptionFilter } from './filters/http-exception.filter';
 
 const port = process.env.PORT || 4000;
 
@@ -15,6 +16,8 @@ async function bootstrap() {
 
   const logger = app.get(LoggerService);
   app.useLogger(logger);
+
+  app.useGlobalFilters(new HttpExceptionFilter(logger));
 
   process.on('uncaughtException', (err) => {
     logger.error(err);

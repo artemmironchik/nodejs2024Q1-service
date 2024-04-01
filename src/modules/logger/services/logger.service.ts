@@ -65,7 +65,11 @@ export class LoggerService implements NestLoggerService {
   private async logToFile(message: string, path: string) {
     await this.checkLogFileSize(path);
 
-    this.logFileStream.write(`${message}\n`);
+    const stream = path.includes('error')
+      ? this.errorFileStream
+      : this.logFileStream;
+
+    stream.write(`${message}\n`);
   }
 
   private async checkLogFileSize(path: string) {
