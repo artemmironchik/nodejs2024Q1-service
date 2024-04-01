@@ -28,12 +28,12 @@ export class JwtService {
     };
   }
 
-  generateToken(
+  async generateToken(
     encryptedData: EncryptedData,
     secret: string,
     expiresIn: string,
   ) {
-    return this.jwtService.signAsync(
+    return await this.jwtService.signAsync(
       { ...encryptedData },
       {
         secret,
@@ -50,5 +50,9 @@ export class JwtService {
 
   async matchHash(data: string, hash: string) {
     return bcrypt.compare(data, hash);
+  }
+
+  async verifyToken(token: string) {
+    return this.jwtService.verifyAsync(token);
   }
 }

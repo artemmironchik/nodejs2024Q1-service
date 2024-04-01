@@ -99,6 +99,10 @@ npm run test -- <path to suite>
 npm run docker:scout
 ```
 
+### Log files
+
+To see log files click on `app` container, then click on `files` and move to the `usr/src/app` folder. There you will see `app.log` and `error.log` files. 
+
 ### Auto-fix and format
 
 ```

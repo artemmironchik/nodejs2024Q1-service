@@ -33,7 +33,7 @@ export class AuthService {
     }
 
     return await this.jwtService.getTokens({
-      id: user.id,
+      userId: user.id,
       login: user.login,
     });
   }
@@ -47,7 +47,7 @@ export class AuthService {
     });
 
     const userCreds = {
-      id: newUser.id,
+      userId: newUser.id,
       login: newUser.login,
     };
 
@@ -55,24 +55,34 @@ export class AuthService {
 
     return {
       ...tokens,
-      ...userCreds,
+      id: newUser.id,
+      login: newUser.login,
     };
   }
 
-  async refresh(data: RefreshDto, reqData: JwtPayload) {
+  async refresh(data: RefreshDto) {
     if (!data.refreshToken) {
       throw new UnauthorizedException('No refreshToken in body');
     }
 
-    const user = await this.userService.getUserById(reqData.id);
+    try {
+      const payload: JwtPayload = await this.jwtService.verifyToken(
+        data.refreshToken,
+      );
 
-    if (!user) {
-      throw new ForbiddenException("User doesn't exist");
+      const user = await this.userService.getUserById(payload.userId);
+
+      if (!user) {
+        throw new ForbiddenException("User doesn't exist");
+      }
+
+      return await this.jwtService.getTokens({
+        userId: user.id,
+        login: user.login,
+      });
+    } catch (err) {
+      console.log(err);
+      throw new ForbiddenException();
     }
-
-    return await this.jwtService.getTokens({
-      id: user.id,
-      login: user.login,
-    });
   }
 }
