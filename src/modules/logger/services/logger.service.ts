@@ -6,12 +6,17 @@ import { stat } from 'fs/promises';
 @Injectable()
 export class LoggerService implements NestLoggerService {
   private logFileStream: WriteStream;
+  private errorFileStream: WriteStream;
   private readonly logLevel: number;
   private readonly logFileSizeLimitKB: number;
-  private readonly filePath: string = 'app.log';
+  private readonly appLogsPath: string = 'app.log';
+  private readonly errorLogsPath: string = 'error.log';
 
   constructor() {
-    this.logFileStream = createWriteStream(this.filePath, { flags: 'a' });
+    this.logFileStream = createWriteStream(this.appLogsPath, { flags: 'a' });
+    this.errorFileStream = createWriteStream(this.errorLogsPath, {
+      flags: 'a',
+    });
     this.logLevel = parseInt(process.env.LOG_LEVEL, 10) || 10;
     this.logFileSizeLimitKB =
       Number(process.env.LOG_FILE_SIZE_LIMIT_KB) || 1024;
@@ -27,12 +32,12 @@ export class LoggerService implements NestLoggerService {
       body,
     )} | Status: ${statusCode} | Response time: ${responseTime}`;
 
-    await this.logToFile(log);
+    await this.logToFile(log, this.appLogsPath);
   }
 
   async log(message: any, context?: string) {
     if (this.isLogLevelEnabled(2)) {
-      await this.logToFile(`[Info] [${context}] ${message}`);
+      await this.logToFile(`[Info] [${context}] ${message}`, this.appLogsPath);
     }
   }
 
@@ -40,40 +45,45 @@ export class LoggerService implements NestLoggerService {
     if (this.isLogLevelEnabled(0)) {
       await this.logToFile(
         `[Error] [${context}] ${message} | Stack trace: ${trace}`,
+        this.errorLogsPath,
       );
     }
   }
 
   async warn(message: any, context?: string) {
     if (this.isLogLevelEnabled(1)) {
-      await this.logToFile(`[Warn] [${context}] ${message}`);
+      await this.logToFile(`[Warn] [${context}] ${message}`, this.appLogsPath);
     }
   }
 
   async debug(message: any, context?: string) {
     if (this.isLogLevelEnabled(3)) {
-      await this.logToFile(`[Debug] [${context}] ${message}`);
+      await this.logToFile(`[Debug] [${context}] ${message}`, this.appLogsPath);
     }
   }
 
-  private async logToFile(message: string) {
-    await this.checkLogFileSize();
+  private async logToFile(message: string, path: string) {
+    await this.checkLogFileSize(path);
 
     this.logFileStream.write(`${message}\n`);
   }
 
-  private async checkLogFileSize() {
-    const stats = await stat(this.filePath);
+  private async checkLogFileSize(path: string) {
+    const stats = await stat(path);
     const fileSizeInKB = stats.size / 1024;
 
     if (fileSizeInKB >= this.logFileSizeLimitKB) {
-      this.rotateLogFile();
+      this.rotateLogFile(path);
     }
   }
 
-  private rotateLogFile() {
-    this.logFileStream.end();
-    this.logFileStream = createWriteStream(this.filePath, { flags: 'a' });
+  private rotateLogFile(path: string) {
+    let stream = path.includes('error')
+      ? this.errorFileStream
+      : this.logFileStream;
+
+    stream.end();
+    stream = createWriteStream(this.appLogsPath, { flags: 'a' });
   }
 
   private isLogLevelEnabled(level: number): boolean {
