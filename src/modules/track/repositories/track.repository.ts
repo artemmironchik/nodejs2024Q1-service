@@ -1,54 +1,35 @@
 import { Injectable } from '@nestjs/common';
-import { v4 as uuidv4 } from 'uuid';
 
-import { StoreService } from 'src/modules/store/services/store.service';
-import { Track } from '../types/track';
+import { PrismaService } from 'src/modules/prisma/services/prisma.service';
 import { CreateTrackDto } from '../dto/create-track.dto';
 import { UpdateTrackDto } from '../dto/update-track.dto';
 
 @Injectable()
 export class TrackRepository {
-  private readonly tracks: Track[] = null;
+  constructor(private readonly prisma: PrismaService) {}
 
-  constructor(private readonly storeService: StoreService) {
-    this.tracks = this.storeService.getTracks();
+  async getAllTracks() {
+    return await this.prisma.track.findMany();
   }
 
-  getAllTracks(): Track[] {
-    return this.tracks;
+  async getTrackById(id: string) {
+    return await this.prisma.track.findUnique({ where: { id } });
   }
 
-  getTrackById(id: string): Track {
-    return this.tracks.find((track) => track.id === id);
+  async createTrack(trackData: CreateTrackDto) {
+    return await this.prisma.track.create({
+      data: trackData,
+    });
   }
 
-  createTrack(trackData: CreateTrackDto): Track {
-    const newTrack: Track = {
-      id: uuidv4(),
-      name: trackData.name,
-      artistId: trackData.artistId,
-      albumId: trackData.albumId,
-      duration: trackData.duration,
-    };
-
-    this.tracks.push(newTrack);
-
-    return newTrack;
+  async updateTrack(id: string, trackData: UpdateTrackDto) {
+    return await this.prisma.track.update({
+      where: { id },
+      data: trackData,
+    });
   }
 
-  updateTrack(id: string, trackData: UpdateTrackDto): Track {
-    const track = this.getTrackById(id);
-
-    if (track) {
-      Object.entries(trackData).forEach(([key, value]) => {
-        track[key] = value;
-      });
-    }
-
-    return track;
-  }
-
-  deleteTrack(id: string): boolean {
-    return this.storeService.deleteTrack(id);
+  async deleteTrack(id: string) {
+    return this.prisma.track.delete({ where: { id } });
   }
 }

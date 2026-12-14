@@ -12,38 +12,38 @@ import { UpdateTrackDto } from '../dto/update-track.dto';
 export class TrackService {
   constructor(private trackRepository: TrackRepository) {}
 
-  getAllTracks() {
-    const tracks = this.trackRepository.getAllTracks();
+  async getAllTracks() {
+    const tracks = await this.trackRepository.getAllTracks();
 
     return tracks;
   }
 
-  getTrackById(id: string) {
+  async getTrackById(id: string) {
     this.isIdValid(id);
 
-    const track = this.isTrackExists(id);
+    const track = await this.isTrackExists(id);
 
     return track;
   }
 
-  createTrack(track: CreateTrackDto) {
-    const newTrack = this.trackRepository.createTrack(track);
+  async createTrack(track: CreateTrackDto) {
+    const newTrack = await this.trackRepository.createTrack(track);
 
     return newTrack;
   }
 
-  updateTrack(id: string, trackData: UpdateTrackDto) {
+  async updateTrack(id: string, trackData: UpdateTrackDto) {
     this.isIdValid(id);
 
-    this.isTrackExists(id);
+    await this.isTrackExists(id);
 
-    return this.trackRepository.updateTrack(id, trackData);
+    return await this.trackRepository.updateTrack(id, trackData);
   }
 
-  deleteTrack(id: string) {
+  async deleteTrack(id: string) {
     this.isIdValid(id);
 
-    this.isTrackExists(id);
+    await this.isTrackExists(id);
 
     return this.trackRepository.deleteTrack(id);
   }
@@ -54,8 +54,8 @@ export class TrackService {
     }
   }
 
-  private isTrackExists(id: string) {
-    const track = this.trackRepository.getTrackById(id);
+  private async isTrackExists(id: string) {
+    const track = await this.trackRepository.getTrackById(id);
 
     if (!track) {
       throw new NotFoundException('Track not found');

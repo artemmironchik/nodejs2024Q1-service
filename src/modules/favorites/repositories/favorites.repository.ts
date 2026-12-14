@@ -1,70 +1,151 @@
 import { Injectable } from '@nestjs/common';
 
-import { StoreService } from 'src/modules/store/services/store.service';
-import { Favorites, FavoritesResponse } from '../types/favorites';
-import { Track } from 'src/modules/track/types/track';
-import { Album } from 'src/modules/album/types/album';
-import { Artist } from 'src/modules/artist/types/artist';
+import { PrismaService } from 'src/modules/prisma/services/prisma.service';
 
 @Injectable()
 export class FavoritesRepository {
-  private readonly favorites: Favorites = null;
+  private readonly id = '1';
+  constructor(private readonly prisma: PrismaService) {}
 
-  constructor(private readonly storeService: StoreService) {
-    this.favorites = this.storeService.getFavorites();
+  private async createFavorites() {
+    await this.prisma.favorites.create({
+      data: {
+        id: this.id,
+        artists: {
+          connect: [],
+        },
+        albums: {
+          connect: [],
+        },
+        tracks: {
+          connect: [],
+        },
+      },
+    });
   }
 
-  getFavorites(): FavoritesResponse {
-    return this.favorites;
-  }
+  private async checkIfExists() {
+    const favorites = await this.prisma.favorites.findUnique({
+      where: { id: this.id },
+    });
 
-  getAlbums(): Album[] {
-    return this.storeService.getAlbums();
-  }
-
-  getArtists(): Artist[] {
-    return this.storeService.getArtists();
-  }
-
-  getTracks(): Track[] {
-    return this.storeService.getTracks();
-  }
-
-  addAlbum(album: Album) {
-    this.favorites.albums.push(album);
-  }
-
-  addArtist(artist: Artist) {
-    this.favorites.artists.push(artist);
-  }
-
-  addTrack(track: Track) {
-    this.favorites.tracks.push(track);
-  }
-
-  removeAlbum(id: string): void {
-    const index = this.favorites.albums.findIndex((album) => album.id === id);
-
-    if (index !== -1) {
-      this.favorites.albums.splice(index, 1);
+    if (!favorites) {
+      await this.createFavorites();
     }
   }
 
-  removeArtist(id: string): void {
-    const index = this.favorites.artists.findIndex(
-      (artist) => artist.id === id,
-    );
+  async getFavorites() {
+    await this.checkIfExists();
 
-    if (index !== -1) {
-      this.favorites.artists.splice(index, 1);
-    }
+    return await this.prisma.favorites.findUnique({
+      where: { id: this.id },
+      include: {
+        albums: true,
+        artists: true,
+        tracks: true,
+      },
+    });
   }
 
-  removeTrack(id: string): void {
-    const index = this.favorites.tracks.findIndex((track) => track.id === id);
+  async getAlbums() {
+    return await this.prisma.album.findMany();
+  }
 
-    if (index !== -1) {
-      this.favorites.tracks.splice(index, 1);
-    }
+  async getArtists() {
+    return await this.prisma.artist.findMany();
+  }
+
+  async getTracks() {
+    return await this.prisma.track.findMany();
+  }
+
+  async addAlbum(id: string) {
+    await this.checkIfExists();
+
+    return await this.prisma.favorites.update({
+      where: { id: this.id },
+      data: {
+        albums: {
+          connect: {
+            id,
+          },
+        },
+      },
+    });
+  }
+
+  async addArtist(id: string) {
+    await this.checkIfExists();
+
+    return await this.prisma.favorites.update({
+      where: { id: this.id },
+      data: {
+        artists: {
+          connect: {
+            id,
+          },
+        },
+      },
+    });
+  }
+
+  async addTrack(id: string) {
+    await this.checkIfExists();
+
+    return await this.prisma.favorites.update({
+      where: { id: this.id },
+      data: {
+        tracks: {
+          connect: {
+            id,
+          },
+        },
+      },
+    });
+  }
+
+  async removeAlbum(id: string) {
+    await this.checkIfExists();
+
+    return await this.prisma.favorites.update({
+      where: { id: this.id },
+      data: {
+        albums: {
+          disconnect: {
+            id,
+          },
+        },
+      },
+    });
+  }
+
+  async removeArtist(id: string) {
+    await this.checkIfExists();
+
+    return await this.prisma.favorites.update({
+      where: { id: this.id },
+      data: {
+        artists: {
+          disconnect: {
+            id,
+          },
+        },
+      },
+    });
+  }
+
+  async removeTrack(id: string) {
+    await this.checkIfExists();
+
+    return await this.prisma.favorites.update({
+      where: { id: this.id },
+      data: {
+        tracks: {
+          disconnect: {
+            id,
+          },
+        },
+      },
+    });
   }
 }

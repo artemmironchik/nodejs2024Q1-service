@@ -1,54 +1,37 @@
 import { Injectable } from '@nestjs/common';
-import { v4 as uuidv4 } from 'uuid';
 
-import { StoreService } from 'src/modules/store/services/store.service';
-import { User } from '../types/user';
+import { PrismaService } from 'src/modules/prisma/services/prisma.service';
 import { CreateUserDto } from '../dto/create-user.dto';
 
 @Injectable()
 export class UserRepository {
-  private readonly users: User[] = null;
+  constructor(private readonly prisma: PrismaService) {}
 
-  constructor(private readonly storeService: StoreService) {
-    this.users = this.storeService.getUsers();
+  async getAllUsers() {
+    return await this.prisma.user.findMany();
   }
 
-  getAllUsers(): User[] {
-    return this.users;
+  async getUserById(id: string) {
+    return await this.prisma.user.findUnique({ where: { id } });
   }
 
-  getUserById(id: string): User {
-    return this.users.find((user) => user.id === id);
+  async createUser(userData: CreateUserDto) {
+    return await this.prisma.user.create({ data: userData });
   }
 
-  createUser(userData: CreateUserDto): User {
-    const newUser: User = {
-      id: uuidv4(),
-      login: userData.login,
-      password: userData.password,
-      version: 1,
-      createdAt: Date.now(),
-      updatedAt: Date.now(),
-    };
-
-    this.users.push(newUser);
-
-    return newUser;
+  async updateUserPassword(id: string, newPassword: string) {
+    return await this.prisma.user.update({
+      where: { id },
+      data: {
+        password: newPassword,
+        version: {
+          increment: 1,
+        },
+      },
+    });
   }
 
-  updateUserPassword(id: string, newPassword: string): User {
-    const user = this.getUserById(id);
-
-    if (user) {
-      user.password = newPassword;
-      user.version += 1;
-      user.updatedAt = Date.now();
-    }
-
-    return user;
-  }
-
-  deleteUser(id: string): boolean {
-    return this.storeService.deleteUser(id);
+  async deleteUser(id: string) {
+    return await this.prisma.user.delete({ where: { id } });
   }
 }
