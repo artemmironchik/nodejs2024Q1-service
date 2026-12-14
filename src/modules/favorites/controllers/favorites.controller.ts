@@ -1,7 +1,17 @@
-import { Controller, Delete, Get, HttpCode, Param, Post } from '@nestjs/common';
+import {
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import { FavoritesService } from '../services/favorites.service';
 import { StatusCodes } from 'http-status-codes';
+import { AccessTokenGuard } from 'src/guards/access-token.guard';
 
+@UseGuards(AccessTokenGuard)
 @Controller('favs')
 export class FavoritesController {
   constructor(private readonly favoritesService: FavoritesService) {}

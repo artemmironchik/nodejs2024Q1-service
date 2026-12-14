@@ -15,6 +15,10 @@ export class UserRepository {
     return await this.prisma.user.findUnique({ where: { id } });
   }
 
+  async getUserByLogin(login: string) {
+    return await this.prisma.user.findFirst({ where: { login } });
+  }
+
   async createUser(userData: CreateUserDto) {
     return await this.prisma.user.create({ data: userData });
   }
